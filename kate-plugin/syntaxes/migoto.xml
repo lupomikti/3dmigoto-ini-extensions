@@ -1162,9 +1162,9 @@
       <!-- #region Resource Operands -->
       <context attribute="Normal Text" lineEndContext="#pop" name="Resources">
         <!-- Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers -->
-        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b"/>
+        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[vhdgpc]s-cb(?:\d{1,2}|(?=\[))|vb\d|ib|(?:[rf]_)?bb)\b"/>
         <!-- TextureSlot, UAVSlot, Render targets -->
-        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d{1,3}))\b"/>
+        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[pc]s-u(?:\d|(?=\[))|s?o\d|od|[vhdgpc]s(?:-t(?:\d{1,3}|(?=\[))))\b"/>
         <keyword attribute="LanguageVariable" String="resource-identifiers"/>
         <!-- Custom Resources -->
         <RegExpr attribute="Variable" context="MaybeNamespacedCustomResource" insensitive="true" String="Resource(?=(?:\\&namespace;\\)?(?:&cstmresname;)\b)"/>

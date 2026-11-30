@@ -947,8 +947,8 @@ match = '''(?xi)\b
 [repository.constant]
 patterns = [
   {name = "constant.language.numeric.migoto", match = '(?i)\b(?:inf|NaN)\b'},
-  {name = "constant.numeric.migoto", match = '(?i)\b\d+(\.\d+(e[-+]\d+)?)?\b'},
-  {name = "constant.numeric.migoto", match = '\b\.\d+\b'},
+  {name = "constant.numeric.migoto", match = '(?i)\b\d+(\.\d*)?(e[-+]?\d+)?(?!\w)'},
+  {name = "constant.numeric.migoto", match = '(?i)\.\d+(e[-+]?\d+)?\b'},
   {name = "constant.numeric.migoto", match = '(?i)\b0x[a-f0-9]+\b'},
   {name = "constant.numeric.migoto", match = '(?i)\b0b[01]+\b'},
 ]

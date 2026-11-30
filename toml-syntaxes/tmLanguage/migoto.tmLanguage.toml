@@ -753,7 +753,7 @@ match = '''(?xi)
   thread_group_count_[xyz] | indirect_offset | draw_type | cursor_(?: showing | (?:screen_|window_|hotspot_)?[xy] ) |
   time | hunting | sli | frame_analysis | effective_dpi | (?:raw_|eye_)?separation | convergence |
   stereo_(?:active|available) | scissor_(?:left|top|right|bottom) |
-  (?:frame|dispatch|draw)_number | frame_time | fps
+  (?:frame|dispatch|draw)_number | frame_time | fps | resource_filter
 )\b'''
 
 [[repository.operand.patterns]]
@@ -862,7 +862,7 @@ captures.3.patterns = [{include = "#section-identifier"}]
 
 [repository.custom-resource]
 name = "meta.variable.custom-resource"
-match = '''(?i)\b(Resource)(\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?([^-/&!>|<( )$=,\[\]\r\n]+)(?!\\)'''
+match = '''(?i)\b(Resource)(?!_filter\b)(\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?([^-/&!>|<( )$=,\[\]\r\n]+)(?!\\)'''
 captures.1.name = "entity.name.tag.migoto"
 captures.2.patterns = [{include = "#namespace"}]
 captures.3.patterns = [{include = "#resource-identifier"}]

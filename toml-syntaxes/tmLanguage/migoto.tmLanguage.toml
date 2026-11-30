@@ -370,9 +370,7 @@ patterns = [{include = "#operational-expression"}]
 name = "meta.statement.declaration.global.migoto"
 match = '''(?xi)
 ^[ \t]*
-(?:(persist|locked)\s+)?
-(global)\s+
-(?:(persist|locked)\s+)?
+((?:(?:persist|locked)\s+)*global\s+(?:(?:persist|locked)\s+)*)
 (\$\w+)\b
 \s*
 (?:
@@ -381,14 +379,14 @@ match = '''(?xi)
 )? # Assignment operator and RHS-value are optional, e.g. `global $variable` on a line by itself
 \s*
 (?:$|\n)'''
-captures.1.name = "storage.modifier.migoto"
-captures.2.name = "storage.modifier.migoto"
-captures.3.name = "storage.modifier.migoto"
-captures.4.patterns = [
+captures.1.patterns = [
+  {name = "storage.modifier.migoto", match = '(?i)\b(?:global|persist|locked)\b'},
+]
+captures.2.patterns = [
   {include = "#named-variable"},
 ]
-captures.5.name = "keyword.operator.assignment.migoto"
-captures.6.patterns = [
+captures.3.name = "keyword.operator.assignment.migoto"
+captures.4.patterns = [
   {include = "#static-operational-expression"},
 ]
 

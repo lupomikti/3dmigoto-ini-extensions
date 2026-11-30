@@ -462,9 +462,9 @@ contexts:
     - match: |-
         (?xi)
         (?=
-          (?: \b (?:persist|locked) \s+)?
+          (?: \b (?:persist|locked) \s+)*
           \b global \s+
-          (?: \b (?:persist|locked) \s+)?
+          (?: \b (?:persist|locked) \s+)*
           \$\w+\b
           \s*
           (?:

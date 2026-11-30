@@ -781,9 +781,9 @@ contexts:
           pop: true
   resource:
     - scope: variable.language.buffer.migoto
-      match: (?i)\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b
+      match: (?i)\b(?:[vhdgpc]s-cb(?:\d{1,2}|(?=\[))|vb\d|ib|(?:[rf]_)?bb)\b
     - scope: variable.language.shader-slot.migoto
-      match: (?i)\b([pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d{1,3}))\b
+      match: (?i)\b([pc]s-u(?:\d|(?=\[))|s?o\d|od|[vhdgpc]s(?:-t(?:\d{1,3}|(?=\[))))\b
     - scope: variable.language.resource-identifier.migoto
       match: (?i)\b(this|null|(?:ini|stereo)params|cursor_(?:mask|color))\b
     - include: custom-resource

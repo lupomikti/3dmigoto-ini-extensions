@@ -722,16 +722,16 @@
       <!-- #endregion Pool Body -->
       <!-- #region Regex Bodies -->
       <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop" name="(escape embedded language)">
-        <RegExpr attribute="Header" context="#pop!ConstantsHeader" insensitive="true" lookAhead="true" String="\[\s*Constants\s*\]"/>
-        <RegExpr attribute="Header" context="#pop!PresentHeader" insensitive="true" lookAhead="true" String="\[\s*Present\s*\]"/>
-        <RegExpr attribute="Header" context="#pop!KeyHeader" insensitive="true" lookAhead="true" String="\[\s*Key.+(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!PresetHeader" insensitive="true" lookAhead="true" String="\[\s*Preset.+(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Constants\s*\]"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Present\s*\]"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Key.+(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Preset.+(?=\s*\])"/>
         <RegExpr attribute="Header" context="#pop!RegexPatternHeader" insensitive="true" lookAhead="true" String="\[\s*ShaderRegex.+\.Pattern(?=\s*\])"/>
         <RegExpr attribute="Header" context="#pop!RegexReplaceHeader" insensitive="true" lookAhead="true" String="\[\s*ShaderRegex.+\.Pattern\.Replace(?=\s*\])"/>
         <RegExpr attribute="Header" context="#pop!RegexDeclarationsHeader" insensitive="true" lookAhead="true" String="\[\s*ShaderRegex.+\.InsertDeclarations(?=\s*\])"/>
         <RegExpr attribute="Header" context="#pop!RegexCommandListHeader" insensitive="true" String="\[\s*ShaderRegex.+(?!\.(?:Pattern(\.Replace)?|InsertDeclarations))(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!KVPHeader" insensitive="true" lookAhead="true" String="\[\s*(?:Resource.+(?=\s*\])|Include.*(?=\s*\])|Hunting|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)"/>
-        <RegExpr attribute="Header" context="#pop!FullCommandHeader" insensitive="true" lookAhead="true" String="\[\s*(?:(?:(?:Shader|Texture)Override|(?:BuiltIn)?(?:CustomShader|CommandList)).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*(?:Resource.+(?=\s*\])|Include.*(?=\s*\])|Hunting|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*(?:(?:(?:Shader|Texture)Override|(?:BuiltIn)?(?:CustomShader|CommandList)).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))"/>
       </context>
 
       <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop" name="RegexPatternBody">
@@ -962,8 +962,6 @@
         <!-- Preset Instructions: take a Preset section as a value -->
         <WordDetect attribute="Instruction" context="PresetInstruction" insensitive="true" String="preset"/>
         <WordDetect attribute="Instruction" context="PresetInstruction" insensitive="true" String="exclude_preset"/>
-        <!-- Draw Instructions, separated only for organization -->
-        <IncludeRules context="DrawInstructions"/>
       </context>
 
       <context attribute="Normal Text" lineEndContext="#pop" name="NonPresetInstruction">
@@ -1010,11 +1008,11 @@
         <StringDetect attribute="Integer" dynamic="true" String="%2"/>
         <RegExpr attribute="Operator" dynamic="true" String="%3"/>
         <StringDetect attribute="LanguageConstant" dynamic="true" String="%4"/>
-        <DetectChar attribute="Operator" String="5"/>
+        <DetectChar attribute="Operator" dynamic="true" char="5"/>
         <StringDetect attribute="LanguageConstant" dynamic="true" String="%6"/>
-        <DetectChar attribute="Operator" String="7"/>
+        <DetectChar attribute="Operator" dynamic="true" char="7"/>
         <StringDetect attribute="Integer" dynamic="true" String="%8"/>
-        <DetectChar attribute="Operator" String="9"/>
+        <DetectChar attribute="Operator" dynamic="true" char="9"/>
         <StringDetect attribute="Integer" dynamic="true" String="%10"/>
       </context>
 

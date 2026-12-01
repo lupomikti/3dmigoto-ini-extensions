@@ -370,9 +370,9 @@ patterns = [{include = "#operational-expression"}]
 name = "meta.statement.declaration.global.migoto"
 match = '''(?xi)
 ^[ \t]*
-(?:(persist|locked)\s+)?
+(?:(persist|locked)\s+)*
 (global)\s+
-(?:(persist|locked)\s+)?
+(?:(persist|locked)\s+)*
 (\$\w+)\b
 \s*
 (?:

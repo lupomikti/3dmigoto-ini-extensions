@@ -785,7 +785,7 @@
         <RegExpr attribute="Normal Text" context="SpecialSettingStatement" insensitive="true" lookAhead="true" String="&spsetstmt;"/>
         <RegExpr attribute="Normal Text" context="NormalSettingStatement" insensitive="true" lookAhead="true" String="&setstmt;"/>
         <!-- Global Declarations -->
-        <RegExpr attribute="Normal Text" context="GlobalDeclaration" insensitive="true" lookAhead="true" String="(?:\b(?:persist|locked)\s+)?global\s+(?:\b(?:persist|locked)\s+)?\$\w+\b\s*(?:=\s*[^\r\n]+)?"/>
+        <RegExpr attribute="Normal Text" context="GlobalDeclaration" insensitive="true" lookAhead="true" String="(?:\b(?:persist|locked)\s+)*global\s+(?:\b(?:persist|locked)\s+)*\$\w+\b\s*(?:=\s*[^\r\n]+)?"/>
         <!-- Primary Statements: Local Declarations, Assignment Statements, Instruction Statements, Conditional Statements -->
         <IncludeRules context="PrimaryStatements"/>
         <!-- Comments -->

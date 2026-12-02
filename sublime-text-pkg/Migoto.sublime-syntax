@@ -1053,9 +1053,9 @@ contexts:
     - scope: constant.language.numeric.migoto
       match: (?i)\b(?:inf|NaN)\b
     - scope: constant.numeric.migoto
-      match: (?i)[+-]?\d+(\.\d*)?(e[-+]?\d+)?(?!\w)
+      match: (?i)[+-]?\d+(?:\.\d*)?(?:e[-+]?\d+)?(?!\w)
     - scope: constant.numeric.migoto
-      match: (?i)[+-]?\.\d+(e[-+]?\d+)?\b
+      match: (?i)[+-]?\.\d+(?:e[-+]?\d+)?\b
     - scope: constant.numeric.migoto
       match: (?i)\b0x[a-f0-9]+\b
     - scope: constant.numeric.migoto

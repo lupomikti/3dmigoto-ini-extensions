@@ -1260,8 +1260,8 @@
       <context attribute="Normal Text" lineEndContext="#pop" name="Numbers">
         <keyword attribute="LanguageConstant" String="language-constants"/>
         <!-- NOTE: cannot use <Float/> because it doesn't include the [+-]? or have \b at the end -->
-        <RegExpr attribute="Float" context="#stay" String="[+-]?\d+(\.\d+(e[-+]\d+)?)?\b"/>
-        <RegExpr attribute="Float" context="#stay" String="[+-]?\.\d+\b"/>
+        <RegExpr attribute="Float" context="#stay" insensitive="true" String="[+-]?\d+(?:\.\d*)?(?:e[-+]?\d+)?(?!\w)"/>
+        <RegExpr attribute="Float" context="#stay" insensitive="true" String="[+-]?\.\d+(?:e[-+]?\d+)?\b"/>
         <RegExpr attribute="BaseN" context="#stay" String="\b0x[a-f0-9]+\b"/>
         <RegExpr attribute="BaseN" context="#stay" String="\b0b[01]+\b"/>
       </context>

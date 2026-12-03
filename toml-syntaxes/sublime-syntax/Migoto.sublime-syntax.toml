@@ -1633,11 +1633,11 @@ match = '(?i)\b(?:inf|NaN)\b'
 
 [[contexts.constant]]
 scope = "constant.numeric.migoto"
-match = '[+-]?\d+(\.\d+(e[-+]\d+)?)?\b'
+match = '(?i)[+-]?\d+(?:\.\d*)?(?:e[-+]?\d+)?(?!\w)'
 
 [[contexts.constant]]
 scope = "constant.numeric.migoto"
-match = '[+-]?\.\d+\b'
+match = '(?i)[+-]?\.\d+(?:e[-+]?\d+)?\b'
 
 [[contexts.constant]]
 scope = "constant.numeric.migoto"

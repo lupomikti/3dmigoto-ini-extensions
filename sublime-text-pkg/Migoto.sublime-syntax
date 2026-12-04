@@ -15,7 +15,7 @@ variables:
   ws: "[ \\t]"
   namespace_path: '[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]+(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*'
   namespace: "[^\\\\=$\\r\\n]+(?:\\\\[\\w.]+)*"
-  custom_resource_name: (?:[^-\\/&!>|<( )$=,\[\]\r\n]|-(?!>))+
+  custom_resource_name: (?:[^-\\/&!>|<( )=,\[\]\r\n]|-(?!>))+
   custom_section_name: "[^=$\\\\,\\r\\n]+"
   var: "[a-z_]\\w+|[a-z]"
   ident: "[a-z0-9]\\w+"

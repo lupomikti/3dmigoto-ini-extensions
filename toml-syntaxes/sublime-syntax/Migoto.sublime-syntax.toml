@@ -35,6 +35,7 @@ instructions = '''
   draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)?
 '''
 resource_copy_targets = '''
+  (?:[vhdgpc]s-(?:cb|t)|[pc]s-u|vb|s?o)\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])+\]|
   [vgdhpcsturfibo\-\d_]+\b|
   this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|
   (?:Resource|Pool)[^=\r\n]+
@@ -675,6 +676,7 @@ match = '''(?xi)
   {{path_keys}} | {{keybinding_keys}} |
   {{instructions}} | {{resource_copy_targets_non_slot}}
 )\b)
+(?!\b(?:vb|s?o)\[)
 (?= [\w\[\]]+ \s* = \s* [^\r\n]+ )
 '''
 push = [
@@ -1223,14 +1225,20 @@ push = [
 ### Resource operands
 
 [[contexts.resource]]
+include = "ranged-slot"
+
+[[contexts.resource]]
+include = "indexed-slot"
+
+[[contexts.resource]]
 # Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers
 scope = "variable.language.buffer.migoto"
-match = '(?i)\b(?:[vhdgpc]s-cb(?:\d{1,2}|(?=\[))|vb\d|ib|(?:[rf]_)?bb)\b'
+match = '(?i)\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b'
 
 [[contexts.resource]]
 # TextureSlot, UAVSlot, Render targets
 scope = "variable.language.shader-slot.migoto"
-match = '(?i)\b([pc]s-u(?:\d|(?=\[))|s?o\d|od|[vhdgpc]s(?:-t(?:\d{1,3}|(?=\[))))\b'
+match = '(?i)\b([pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d{1,3}))\b'
 
 [[contexts.resource]]
 scope = "variable.language.resource-identifier.migoto"
@@ -1241,6 +1249,37 @@ include = "custom-resource"
 
 [[contexts.resource]]
 include = "indexed-pool"
+
+[[contexts.ranged-slot]]
+match = '(?i)\b(?:([vhdgpc]s-cb)|([vhdgpc]s-t|[pc]s-u))(\[)(?=[^\]\r\n]*\])'
+captures.1 = "variable.language.buffer.migoto"
+captures.2 = "variable.language.shader-slot.migoto"
+captures.3 = "punctuation.bracket.begin.migoto"
+push = "ranged-index-expression"
+with_prototype = [{match = '$', pop = true}]
+
+[[contexts.indexed-slot]]
+match = '(?i)\b(?:(vb)|(s?o))(\[)(?=[^\]\r\n]*\])'
+captures.1 = "variable.language.buffer.migoto"
+captures.2 = "variable.language.shader-slot.migoto"
+captures.3 = "punctuation.bracket.begin.migoto"
+push = "slot-index-expression"
+with_prototype = [{match = '$', pop = true}]
+
+[[contexts.ranged-index-expression]]
+match = ':'
+scope = "punctuation.separator.range.migoto"
+
+[[contexts.ranged-index-expression]]
+include = "slot-index-expression"
+
+[[contexts.slot-index-expression]]
+match = '\]'
+scope = "punctuation.bracket.end.migoto"
+pop = true
+
+[[contexts.slot-index-expression]]
+include = "operational-expr"
 
 ### Normal operands
 
@@ -1317,7 +1356,8 @@ scope = "variable.language.shader-identifier.migoto"
 match = '(?i)\b[vhdgpc]s\b'
 
 [[contexts.property-access-expr]]
-match = '(?xi)(?= [a-z][^\r\n]+? -> \w+ )(?! \\ | \( )'
+# Skip accessors inside the slot index.
+match = '(?xi)(?= [a-z](?:[^\[\r\n]|\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])*\])+? -> \w+ )(?! \\ | \( )'
 push = [
   {meta_scope = "meta.expression.property-access"},
   {
@@ -1337,7 +1377,7 @@ push = [
 ]
 
 [[contexts.property-method-call]]
-match = '(?xi)(?= [a-z][^\r\n]+? -> \w+ \( )'
+match = '(?xi)(?= [a-z](?:[^\[\r\n]|\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])*\])+? -> \w+ \( )'
 push = [
   {include = "property-access-expr"},
   {
@@ -1422,7 +1462,7 @@ push = [
   },
   {include = "indexed-pool"},
   {
-    match = '(?=[-/&!>|<\s=$\[\],()])',
+    match = '(?=[-/&!>|<\s=$\[\],():])',
     pop = true,
   },
 ]
@@ -1541,28 +1581,29 @@ push = [
     match = '(?=\\)',
     push = [{include = "namespace"}],
   },
-  {
-    match = '(?=\[)',
-    push = [
-      {meta_scope = "meta.expression.indexing"},
-      {
-        match = '\[',
-        scope = "punctuation.bracket.begin.migoto",
-        push = [
-          {include = "static-operational-expr"},
-          {
-            match = '\]',
-            scope = "punctuation.bracket.end.migoto",
-            pop = 2,
-          },
-        ],
-      },
-    ],
-  },
+  {include = "pool-index-expression"},
   {include = "resource-identifier"},
   {
     match = '(?=[-/&!>|<\s=$,\[\]()])',
     pop = true,
+  },
+]
+
+[[contexts.pool-index-expression]]
+match = '(?=\[)'
+push = [
+  {meta_scope = "meta.expression.indexing"},
+  {
+    match = '\[',
+    scope = "punctuation.bracket.begin.migoto",
+    push = [
+      {include = "static-operational-expr"},
+      {
+        match = '\]',
+        scope = "punctuation.bracket.end.migoto",
+        pop = 3,
+      },
+    ],
   },
 ]
 

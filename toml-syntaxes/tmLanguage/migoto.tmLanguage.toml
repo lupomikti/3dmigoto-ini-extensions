@@ -250,6 +250,7 @@ match = '''(?xi)
   this|(?:ini|stereo)params|cursor_(?:mask|color)|
   (?:Resource|Pool).+
 )\b)        # ^ exclusions to resolve conflicts or handle special cases
+(?!\b(?:vb|s?o)\[)
 ([\w\[\]]+) # a word-like that is not in the preceding list and includes brackets for blend[N]/blend_factor[N] keys
 \s* (=) \s* # kvp separator surrounded by optional whitespace
 ([^\r\n]+)  # match anything on the right-hand-side
@@ -487,6 +488,7 @@ match = '''(?xi)
 ^[ \t]* # optional leading whitespace
 (?:(pre|post)\s+)? # pre and post modifiers, optional
 \b(
+  (?:[vhdgpc]s-(?:cb|t)|[pc]s-u|vb|s?o)\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])+\] |
   [vgdhpcsturfibo\-\d_]+\b |
   this\b | (?:ini|stereo)params\b | cursor_(?:mask|color)\b |
   (?: Resource | Pool ) [^=\r\n]+
@@ -686,14 +688,20 @@ patterns = [{include = "#operational-expression"}]
 # Resource operands
 
 [[repository.resource.patterns]]
+include = "#ranged-slot"
+
+[[repository.resource.patterns]]
+include = "#indexed-slot"
+
+[[repository.resource.patterns]]
 # Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers
 name = "variable.language.buffer.migoto"
-match = '(?i)\b(?:[vhdgpc]s-cb(?:\d{1,2}|(?=\[))|vb\d|ib|(?:[rf]_)?bb)\b'
+match = '(?i)\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b'
 
 [[repository.resource.patterns]]
 # TextureSlot, UAVSlot, Render targets
 name = "variable.language.shader-slot.migoto"
-match = '(?i)\b([pc]s-u(?:\d|(?=\[))|s?o\d|od|[vhdgpc]s(?:-t(?:\d{1,3}|(?=\[))))\b'
+match = '(?i)\b([pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d{1,3}))\b'
 
 [[repository.resource.patterns]]
 name = "variable.language.resource-identifier.migoto"
@@ -704,6 +712,35 @@ include = "#custom-resource"
 
 [[repository.resource.patterns]]
 include = "#indexed-pool"
+
+[repository.ranged-slot]
+match = '(?i)\b(?:([vhdgpc]s-cb)|([vhdgpc]s-t|[pc]s-u))(\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])*\])'
+captures.1.name = "variable.language.buffer.migoto"
+captures.2.name = "variable.language.shader-slot.migoto"
+captures.3.patterns = [{include = "#ranged-index-expression"}]
+
+[repository.indexed-slot]
+match = '(?i)\b(?:(vb)|(s?o))(\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])*\])'
+captures.1.name = "variable.language.buffer.migoto"
+captures.2.name = "variable.language.shader-slot.migoto"
+captures.3.patterns = [{include = "#slot-index-expression"}]
+
+[repository.ranged-index-expression]
+name = "meta.expression.indexing"
+match = '(\[)(.*)(\])'
+captures.1.name = "punctuation.bracket.begin.migoto"
+captures.2.patterns = [
+  {match = ':', name = "punctuation.separator.range.migoto"},
+  {include = "#operational-expression"},
+]
+captures.3.name = "punctuation.bracket.end.migoto"
+
+[repository.slot-index-expression]
+name = "meta.expression.indexing"
+match = '(\[)(.*)(\])'
+captures.1.name = "punctuation.bracket.begin.migoto"
+captures.2.patterns = [{include = "#operational-expression"}]
+captures.3.name = "punctuation.bracket.end.migoto"
 
 # Normal operands
 
@@ -782,7 +819,7 @@ match = '(?i)\b([vhdgpc]s)\b'
 [repository.property-access-expression]
 name = "meta.expression.property-access"
 match = '''(?xi)
-([a-z][^\r\n]+?) # resource operand
+([a-z](?:[^\[\r\n]|\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])*\])+?) # skip accessors inside the slot index
 (->)
 (\w+) # property name
 (?!\\)
@@ -796,7 +833,7 @@ captures.2.name = "keyword.operator.accessor.migoto"
 captures.3.name = "variable.object.property.migoto"
 
 [repository.property-method-call]
-begin = '(?xi) ([a-z][^\r\n]+? -> \w+) ( \( )'
+begin = '(?xi) ([a-z](?:[^\[\r\n]|\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])*\])+? -> \w+) ( \( )'
 beginCaptures.1.patterns = [{include = "#property-access-expression"}]
 beginCaptures.2.name = "punctuation.parenthesis.begin.migoto"
 end = '\)'
@@ -885,15 +922,14 @@ match = '''(?xi)\b
 ( \[ [^\[\]\r\n]+ \] )
 (?!\\)'''
 captures.1.patterns = [{include = "#resource-pool"}]
-captures.2.patterns = [
-  {
-    name = "meta.expression.indexing",
-    match = '(?i)(\[)([^\[\]\r\n]+)(\])',
-    captures.1.name = "punctuation.bracket.begin.migoto",
-    captures.2.patterns = [{include = "#static-operational-expression"}],
-    captures.3.name = "punctuation.bracket.end.migoto",
-  }
-]
+captures.2.patterns = [{include = "#pool-index-expression"}]
+
+[repository.pool-index-expression]
+name = "meta.expression.indexing"
+match = '(\[)([^\[\]\r\n]+)(\])'
+captures.1.name = "punctuation.bracket.begin.migoto"
+captures.2.patterns = [{include = "#static-operational-expression"}]
+captures.3.name = "punctuation.bracket.end.migoto"
 
 [repository.namespace]
 name = "meta.name.namespace-resolution"

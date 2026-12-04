@@ -3,7 +3,7 @@
   <!ENTITY cstmsctname "[^=$\\,\r\n]+">
   <!ENTITY cstmresname  "[^-\\/&amp;!&gt;|&lt;( )$=,\[\]\r\n]+">
   <!ENTITY namespace "[^\\=$\r\n]+(?:\\[\w.]+)*">
-  <!ENTITY setstmt "(?x) (?! \b(?: hash | [vhdgpc]s | [xyzw]\d{0,3} | (?:blend|alpha)(?:\[\d+\])? | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | key|back|(?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input | run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)? | (?:vb\d|ib|(?:[rf]_)?bb|s?o\d|od)\b|this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|(?:Resource|Pool)[^=\r\n]+)\b ) [\w\[\]]+ \s*=\s* [^\r\n]+">
+  <!ENTITY setstmt "(?x) (?! \b(?: hash | [vhdgpc]s | [xyzw]\d{0,3} | (?:blend|alpha)(?:\[\d+\])? | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | key|back|(?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input | run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)? | (?:vb\d|ib|(?:[rf]_)?bb|s?o\d|od)\b|this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|(?:Resource|Pool)[^=\r\n]+)\b ) (?!\b(?:vb|s?o)\[) [\w\[\]]+ \s*=\s* [^\r\n]+">
   <!ENTITY spsetstmt "(?x) (?: \b(?: hash | [vhdgpc]s | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | (?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input )\b ) \s*=\s* [^\r\n]+">
 ]>
 <language name="Migoto" alternativenames="3DM-INI" version="13" kateversion="5.94" section="Scripts" extensions="*.ini;*.3dm;*.migoto" casesensitive="0" license="GPL-3.0" priority="2">
@@ -889,7 +889,7 @@
         <RegExpr attribute="Normal Text" context="OperationalAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? (?: \$ [^=\r\n]+ | \b[xyzw]\d{0,3}\b ) \s* = \s* [^\r\n]+"/>
         <RegExpr attribute="Normal Text" context="CommandListProxyAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? commandlist[^=\r\n]+\b \s* = \s* [^\r\n]+"/>
         <RegExpr attribute="Normal Text" context="PropertyMethodAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post) \s+)? [a-z][^\r\n]+? -> \w+\( [^()\r\n]*? \) \s* =(?!=) \s* [^\r\n]+"/>
-        <RegExpr attribute="Normal Text" context="ResourceAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? \b(?: [vgdhpcsturfibo\-\d_]+\b | this\b | (?:ini|stereo)params\b | cursor_(?:mask|color)\b | (?:Resource|Pool)[^=\r\n]+ ) \s* =(?!=) \s* [^\r\n]+"/>
+        <RegExpr attribute="Normal Text" context="ResourceAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? \b(?: (?:[vhdgpc]s-(?:cb|t)|[pc]s-u|vb|s?o)\[(?:[^\[\]\r\n]|\[[^\[\]\r\n]*\])+\] | [vgdhpcsturfibo\-\d_]+\b | this\b | (?:ini|stereo)params\b | cursor_(?:mask|color)\b | (?:Resource|Pool)[^=\r\n]+ ) \s* =(?!=) \s* [^\r\n]+"/>
         <!-- Detect an Instruction Statement -->
         <RegExpr attribute="Normal Text" context="InstructionStatement" insensitive="true" lookAhead="true" String="(?x) (?: (?: (?:(?:pre|post)\s+)? \b\w+\b \s* = \s* [^\r\n]+ ) | drawauto )"/>
         <!-- Detect a Conditional Statement -->
@@ -1161,10 +1161,12 @@
 
       <!-- #region Resource Operands -->
       <context attribute="Normal Text" lineEndContext="#pop" name="Resources">
+        <RegExpr attribute="LanguageVariable" context="RangedSlotBracket" insensitive="true" String="\b(?:[vhdgpc]s-(?:cb|t)|[pc]s-u)(?=\[[^\]\r\n]*\])"/>
+        <RegExpr attribute="LanguageVariable" context="IndexedSlotBracket" insensitive="true" String="\b(?:vb|s?o)(?=\[[^\]\r\n]*\])"/>
         <!-- Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers -->
-        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[vhdgpc]s-cb(?:\d{1,2}|(?=\[))|vb\d|ib|(?:[rf]_)?bb)\b"/>
+        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b"/>
         <!-- TextureSlot, UAVSlot, Render targets -->
-        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[pc]s-u(?:\d|(?=\[))|s?o\d|od|[vhdgpc]s(?:-t(?:\d{1,3}|(?=\[))))\b"/>
+        <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d{1,3}))\b"/>
         <keyword attribute="LanguageVariable" String="resource-identifiers"/>
         <!-- Custom Resources -->
         <RegExpr attribute="Variable" context="MaybeNamespacedCustomResource" insensitive="true" String="Resource(?=(?:\\&namespace;\\)?(?:&cstmresname;)\b)"/>
@@ -1210,6 +1212,23 @@
         <DetectChar attribute="Symbol" context="#stay" char="["/>
         <IncludeRules context="StaticOperationalExpression"/>
         <DetectChar attribute="Symbol" context="#pop" char="]"/>
+      </context>
+      <context attribute="Normal Text" lineEndContext="#pop" name="RangedSlotBracket">
+        <DetectChar attribute="Symbol" context="#pop!RangedIndexExpression" char="["/>
+      </context>
+
+      <context attribute="Normal Text" lineEndContext="#pop" name="IndexedSlotBracket">
+        <DetectChar attribute="Symbol" context="#pop!SlotIndexExpression" char="["/>
+      </context>
+
+      <context attribute="Normal Text" lineEndContext="#pop" name="RangedIndexExpression">
+        <DetectChar attribute="Separator" char=":"/>
+        <IncludeRules context="SlotIndexExpression"/>
+      </context>
+
+      <context attribute="Normal Text" lineEndContext="#pop" name="SlotIndexExpression">
+        <DetectChar attribute="Symbol" context="#pop" char="]"/>
+        <IncludeRules context="OperationalExpression"/>
       </context>
       <!-- #endregion Resource Operands -->
 
@@ -1316,6 +1335,7 @@
       <itemData name="Path" defStyleNum="dsNormal" underline="true" spellchecking="false"/>
       <itemData name="File" defStyleNum="dsNormal" underline="true" spellchecking="false"/>
       <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Separator" defStyleNum="dsOperator" spellchecking="false"/>
       <itemData name="Symbol" defStyleNum="dsComment" italic="false"/>
     </itemDatas>
   </highlighting>

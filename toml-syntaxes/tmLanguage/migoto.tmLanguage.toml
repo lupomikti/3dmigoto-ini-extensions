@@ -802,6 +802,10 @@ beginCaptures.2.name = "punctuation.parenthesis.begin.migoto"
 end = '\)'
 endCaptures.0.name = "punctuation.parenthesis.end.migoto"
 patterns = [
+  {
+    match = ',',
+    name = "punctuation.separator.comma.migoto",
+  },
   {include = "#hlsl-semantic"},
   {include = "#static-operational-expression"},
 ]
@@ -812,7 +816,13 @@ beginCaptures.1.name = "support.function.builtin.migoto"
 beginCaptures.2.name = "punctuation.parenthesis.begin.migoto"
 end = '\)'
 endCaptures.0.name = "punctuation.parenthesis.end.migoto"
-patterns = [{include = "#operational-expression"}]
+patterns = [
+  {
+    match = ',',
+    name = "punctuation.separator.comma.migoto",
+  },
+  {include = "#operational-expression"},
+]
 
 [repository.named-variable]
 name = "meta.variable.named"

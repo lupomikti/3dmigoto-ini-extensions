@@ -1348,6 +1348,10 @@ push = [
         scope = "meta.enum-value.hlsl support.type.hlsl-semantic.migoto",
         match = '''(?xi)\b {{hlsl_semantics}} \b''',
       },
+      {
+        match = ",",
+        scope = "punctuation.separator.comma.migoto",
+      },
       {include = "static-operational-expr"},
       {
         match = '\)',
@@ -1369,6 +1373,10 @@ push = [
     match = '\(',
     captures.0 = "punctuation.parenthesis.begin.migoto",
     push = [
+      {
+        match = ",",
+        scope = "punctuation.separator.comma.migoto",
+      },
       {include = "operational-expr"},
       {
         match = '\)',

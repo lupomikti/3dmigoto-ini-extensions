@@ -124,6 +124,7 @@
       <item>dispatch_number</item>
       <item>draw_number</item>
       <item>fps</item>
+      <item>resource_filter</item>
     </list>
     <!-- #endregion -->
 
@@ -1169,7 +1170,7 @@
         <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d{1,3}))\b"/>
         <keyword attribute="LanguageVariable" String="resource-identifiers"/>
         <!-- Custom Resources -->
-        <RegExpr attribute="Variable" context="MaybeNamespacedCustomResource" insensitive="true" String="Resource(?=(?:\\&namespace;\\)?(?:&cstmresname;)\b)"/>
+        <RegExpr attribute="Variable" context="MaybeNamespacedCustomResource" insensitive="true" String="Resource(?!_filter\b)(?=(?:\\&namespace;\\)?(?:&cstmresname;)\b)"/>
         <!-- Indexed Resource Pools -->
         <RegExpr attribute="Variable" context="MaybeNamespacedIndexedPool" insensitive="true" String="Pool(?=(?:\\&namespace;\\)?(?:&cstmresname;\b)\[)"/>
       </context>

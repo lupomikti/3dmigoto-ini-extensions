@@ -816,7 +816,7 @@ contexts:
           thread_group_count_[xyz] | indirect_offset | draw_type | cursor_(?: showing | (?:screen_|window_|hotspot_)?[xy] ) |
           time | hunting | sli | frame_analysis | effective_dpi | (?:raw_|eye_)?separation | convergence |
           stereo_(?:active|available) | scissor_(?:left|top|right|bottom) |
-          (?:frame|dispatch|draw)_number | frame_time | fps
+          (?:frame|dispatch|draw)_number | frame_time | fps | resource_filter
         )\b
     - include: function-call
   function-call:
@@ -964,7 +964,7 @@ contexts:
     - match: |-
         (?xi)
         (?=
-          Resource
+          Resource(?!_filter\b)
           (?:\\{{namespace}}\\)?
           {{custom_resource_name}}\b
         )

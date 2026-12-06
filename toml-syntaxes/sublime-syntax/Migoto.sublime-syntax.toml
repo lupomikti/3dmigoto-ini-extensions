@@ -1249,7 +1249,7 @@ include = "constant"
 
 [[contexts.operand]]
 match = '(?i)\bD3D11_BIND_\w+\b'
-scope = "meta.enum-value.directx variable.otherenummember.migoto"
+scope = "meta.enum-value.directx variable.other.enummember.migoto"
 
 [[contexts.operand]]
 match = '(?i)\bDXGI_FORMAT_\w+\b'

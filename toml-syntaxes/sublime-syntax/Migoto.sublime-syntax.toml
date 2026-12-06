@@ -1223,6 +1223,14 @@ push = [
 ### Resource operands
 
 [[contexts.resource]]
+# TextureSlot, UAVSlot, ConstantBufferSlot followed by an index expression
+match = '(?i)\b([pc]s-u|[vhdgpc]s-(?:t|cb))(?=\[)'
+captures.1 = "variable.language.indexed-slot.migoto"
+push = [
+  {include = "indexing-expr"},
+]
+
+[[contexts.resource]]
 # Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers
 scope = "variable.language.buffer.migoto"
 match = '(?i)\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b'
@@ -1315,6 +1323,25 @@ match = '(?i)\b(sli|hunting|frame_(?:time|number|analysis)|stereo_(?:active|avai
 [[contexts.shader-identifier]]
 scope = "variable.language.shader-identifier.migoto"
 match = '(?i)\b[vhdgpc]s\b'
+
+[[contexts.indexing-expr]]
+meta_scope = "meta.expression.indexing"
+
+[[contexts.indexing-expr]]
+match = '\['
+scope = "punctuation.bracket.begin.migoto"
+push = [
+  {
+    match = ':',
+    scope = "punctuation.separator.range.migoto",
+  },
+  {include = "static-operational-expr"},
+  {
+    match = '\]',
+    scope = "punctuation.bracket.end.migoto",
+    pop = 2,
+  },
+]
 
 [[contexts.property-access-expr]]
 match = '(?xi)(?= [a-z][^\r\n]+? -> \w+ )(?! \\ | \( )'
@@ -1551,21 +1578,7 @@ push = [
   },
   {
     match = '(?=\[)',
-    push = [
-      {meta_scope = "meta.expression.indexing"},
-      {
-        match = '\[',
-        scope = "punctuation.bracket.begin.migoto",
-        push = [
-          {include = "static-operational-expr"},
-          {
-            match = '\]',
-            scope = "punctuation.bracket.end.migoto",
-            pop = 2,
-          },
-        ],
-      },
-    ],
+    push = [{include = "indexing-expr"}],
   },
   {include = "resource-identifier"},
   {

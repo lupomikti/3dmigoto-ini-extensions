@@ -686,6 +686,11 @@ patterns = [{include = "#operational-expression"}]
 # Resource operands
 
 [[repository.resource.patterns]]
+match = '(?xi) \b ( [pc]s-u | [vhdgpc]s-(?:t|cb) ) ( \[ [^\[\]\r\n]+ \] )'
+captures.1.name = "variable.language.indexed-slot.migoto"
+captures.2.patterns = [{include = "#indexing-expression"}]
+
+[[repository.resource.patterns]]
 # Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers
 name = "variable.language.buffer.migoto"
 match = '(?i)\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b'
@@ -778,6 +783,19 @@ match = '(?i)\b(sli|hunting|frame_(?:time|number|analysis)|stereo_(?:active|avai
 [repository.shader-identifier]
 name = "variable.language.shader-identifier.migoto"
 match = '(?i)\b([vhdgpc]s)\b'
+
+[repository.indexing-expression]
+name = "meta.expression.indexing"
+match = '(?i)(\[)([^\[\]\r\n]+)(\])'
+captures.1.name = "punctuation.bracket.begin.migoto"
+captures.2.patterns = [
+  {
+    match = ':',
+    name = "punctuation.separator.range.migoto",
+  },
+  {include = "#static-operational-expression"},
+]
+captures.3.name = "punctuation.bracket.end.migoto"
 
 [repository.property-access-expression]
 name = "meta.expression.property-access"
@@ -895,15 +913,7 @@ match = '''(?xi)\b
 ( \[ [^\[\]\r\n]+ \] )
 (?!\\)'''
 captures.1.patterns = [{include = "#resource-pool"}]
-captures.2.patterns = [
-  {
-    name = "meta.expression.indexing",
-    match = '(?i)(\[)([^\[\]\r\n]+)(\])',
-    captures.1.name = "punctuation.bracket.begin.migoto",
-    captures.2.patterns = [{include = "#static-operational-expression"}],
-    captures.3.name = "punctuation.bracket.end.migoto",
-  }
-]
+captures.2.patterns = [{include = "#indexing-expression"}]
 
 [repository.namespace]
 name = "meta.name.namespace-resolution"

@@ -1161,6 +1161,8 @@
 
       <!-- #region Resource Operands -->
       <context attribute="Normal Text" lineEndContext="#pop" name="Resources">
+        <!-- TextureSlot, UAVSlot, ConstantBufferSlot followed by an index expression -->
+        <RegExpr attribute="LanguageVariable" context="IndexingExpression" insensitive="true" String="\b([pc]s-u|[vhdgpc]s-(?:t|cb))(?=\[)"/>
         <!-- Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers -->
         <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b"/>
         <!-- TextureSlot, UAVSlot, Render targets -->
@@ -1203,11 +1205,12 @@
       </context>
 
       <context attribute="Class" lineEndContext="#pop" fallthroughContext="#pop" name="IndexedPoolIdentifier">
-        <RegExpr attribute="Class" context="(array index ctx)" insensitive="true" String="&cstmresname;(?=\[)"/>
+        <RegExpr attribute="Class" context="IndexingExpression" insensitive="true" String="&cstmresname;(?=\[)"/>
       </context>
 
-      <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#stay" name="(array index ctx)">
+      <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#stay" name="IndexingExpression">
         <DetectChar attribute="Symbol" context="#stay" char="["/>
+        <DetectChar attribute="Symbol" context="#stay" char=":"/>
         <IncludeRules context="StaticOperationalExpression"/>
         <DetectChar attribute="Symbol" context="#pop" char="]"/>
       </context>

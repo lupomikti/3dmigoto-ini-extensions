@@ -10,7 +10,7 @@ version: 2
 variables:
   cl_section_names: \s*(?:(?:(?:Shader|Texture)Override).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))
   cl2_section_names: \s*(?:Present|(?:BuiltIn)?(?:CustomShader|CommandList).+(?=\s*\]))
-  kvp_section_names: \s*(?:(?:Resource|Key|Preset).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)
+  kvp_section_names: \s*(?:(?:Resource|Filter|Key|Preset).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)
   special_section_names: \s*(?:Constants|(?:Pool|ShaderRegex).+(?=\s*\]))
   ws: "[ \\t]"
   namespace_path: '[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]+(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*'
@@ -34,13 +34,13 @@ variables:
       run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|reset_per_frame_limits|direct_mode_eye|
       draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)?
   resource_copy_targets: |2
-      [vgdhpcsturfibo\-\d_]+\b|
-      this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|
-      (?:Resource|Pool)[^=\r\n]+
+      [vgdhpcsturfibo\-\d_]+\b | [vgdhpc]s-(?:[tu]|cb)\[[^=\r\n]+\] |
+      this\b | (?:ini|stereo)params\b | cursor_(?:mask|color)\b |
+      (?:Resource|Filter|Pool)[^=\r\n]+
   resource_copy_targets_non_slot: |2
       (?:vb\d|ib|(?:[rf]_)?bb|s?o\d|od)\b|
       this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|
-      (?:Resource|Pool)[^=\r\n]+
+      (?:Resource|Filter|Pool)[^=\r\n]+
   hlsl_semantics: |-
     (?:
       (?:
@@ -332,10 +332,10 @@ contexts:
     - include: comment
     - include: fallthrough
   setting-statement:
-    - match: (?xi) ^{{ws}}* (?= \b hash \b \s* = \s* [a-z0-9]+ )
+    - match: (?xi) ^{{ws}}* (?= \b (?:match_d?)?hash \b \s* = \s* [a-z0-9]+ )
       push:
         - meta_scope: meta.statement.setting.migoto
-        - match: (?i)\b(hash)\b
+        - match: (?i)\b((?:match_d?)?hash)\b
           scope: meta.keyword.hash.key keyword.other.migoto
         - match: =
           scope: punctuation.separator.key-value.migoto
@@ -414,7 +414,7 @@ contexts:
         (?xi)
         ^{{ws}}*
         (?!\b(?:
-          hash | [vhdgpc]s | [xyzw]\d{0,3} |
+          (?:match_d?)?hash | [vhdgpc]s | [xyzw]\d{0,3} |
           (?:blend | alpha)(?:\[\d+\])? |
           {{path_keys}} | {{keybinding_keys}} |
           {{instructions}} | {{resource_copy_targets_non_slot}}
@@ -590,7 +590,7 @@ contexts:
         ^{{ws}}*
         (?=
           (?: (?:pre|post) \s+)?
-          \b( {{resource_copy_targets}} )
+          \b(?: {{resource_copy_targets}} )
           \s* =(?!=) \s*
           [^\r\n]+
         )
@@ -600,6 +600,7 @@ contexts:
           scope: meta.command-list.priority keyword.control.directive.migoto
         - include: resource
         - include: resource-pool
+        - include: resource-filter
         - match: =
           scope: keyword.operator.assignment.migoto
           push:
@@ -719,6 +720,7 @@ contexts:
     - include: property-method-call
     - include: resource
     - include: resource-pool
+    - include: resource-filter
   resource-usage-modifier:
     - match: |-
         (?xi)\b(
@@ -804,6 +806,7 @@ contexts:
     - include: property-access-expr
     - include: resource
     - include: resource-pool
+    - include: resource-filter
     - include: shader-identifier
     - scope: constant.language.scissor-rectangle.migoto
       match: (?i)\b(scissor\d+_(?:left|top|right|bottom))\b
@@ -838,6 +841,7 @@ contexts:
       push:
         - match: ":"
           scope: punctuation.separator.range.migoto
+        - include: resource-filter
         - include: static-operational-expr
         - match: \]
           scope: punctuation.bracket.end.migoto
@@ -977,6 +981,24 @@ contexts:
             - include: namespace
         - include: resource-identifier
         - match: (?=[-/&!>|<\s=$,()])
+          pop: true
+  resource-filter:
+    - match: |-
+        (?xi)
+        (?=
+          Filter
+          (?:\\{{namespace}}\\)?
+          {{custom_resource_name}}\b
+        )
+      push:
+        - meta_content_scope: meta.variable.resource-filter
+        - match: (?i)\bFilter
+          scope: entity.name.label.migoto
+        - match: (?=\\)
+          push:
+            - include: namespace
+        - include: resource-identifier
+        - match: (?=[-/&!>|<\s=$,\[\]()])
           pop: true
   resource-pool:
     - match: |-

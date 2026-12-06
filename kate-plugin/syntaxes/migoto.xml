@@ -3,10 +3,10 @@
   <!ENTITY cstmsctname "[^=$\\,\r\n]+">
   <!ENTITY cstmresname  "(?:[^-\\/&amp;!&gt;|&lt;( )=,\[\]\r\n]|-(?!&gt;))+">
   <!ENTITY namespace "[^\\=$\r\n]+(?:\\[\w.]+)*">
-  <!ENTITY setstmt "(?x) (?! \b(?: hash | [vhdgpc]s | [xyzw]\d{0,3} | (?:blend|alpha)(?:\[\d+\])? | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | key|back|(?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input | run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)? | (?:vb\d|ib|(?:[rf]_)?bb|s?o\d|od)\b|this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|(?:Resource|Pool)[^=\r\n]+)\b ) [\w\[\]]+ \s*=\s* [^\r\n]+">
-  <!ENTITY spsetstmt "(?x) (?: \b(?: hash | [vhdgpc]s | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | (?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input )\b ) \s*=\s* [^\r\n]+">
+  <!ENTITY setstmt "(?x) (?! \b(?: (?:match_d?)?hash | [vhdgpc]s | [xyzw]\d{0,3} | (?:blend|alpha)(?:\[\d+\])? | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | key|back|(?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input | run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)? | (?:vb\d|ib|(?:[rf]_)?bb|s?o\d|od)\b|this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|(?:Resource|Filter|Pool)[^=\r\n]+)\b ) [\w\[\]]+ \s*=\s* [^\r\n]+">
+  <!ENTITY spsetstmt "(?x) (?: \b(?: (?:match_d?)?hash | [vhdgpc]s | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | (?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input )\b ) \s*=\s* [^\r\n]+">
 ]>
-<language name="Migoto" alternativenames="3DM-INI" version="13" kateversion="5.94" section="Scripts" extensions="*.ini;*.3dm;*.migoto" casesensitive="0" license="GPL-3.0" priority="2">
+<language name="Migoto" alternativenames="3DM-INI" version="14" kateversion="5.94" section="Scripts" extensions="*.ini;*.3dm;*.migoto" casesensitive="0" license="GPL-3.0" priority="2">
   <highlighting>
     <!-- #region @keywords -->
     <!-- #region Language Constants -->
@@ -663,7 +663,7 @@
         <DetectChar attribute="Header" context="#pop" char="]" beginRegion="Section"/>
         <IncludeRules context="FindSpecialBodyHeaders"/>
         <RegExpr attribute="Constructor" context="SectionHeaderEnd" insensitive="true" String="[ \t]*Constants"/>
-        <RegExpr attribute="Header" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:(?:Resource|Key|Preset).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)"/>
+        <RegExpr attribute="Header" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:(?:Resource|Filter|Key|Preset).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)"/>
         <RegExpr attribute="Class" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:(?:(?:Shader|Texture)Override).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))"/>
         <RegExpr attribute="Function" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:Present|(?:BuiltIn)?(?:CustomShader|CommandList).+(?=\s*\]))"/>
       </context>
@@ -796,7 +796,7 @@
       <!-- #region Setting Statement Contents -->
       <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop" name="SpecialSettingStatement">
         <DetectSpaces/>
-        <WordDetect attribute="Keyword" context="MatchHashKey" insensitive="true" String="hash"/>
+        <RegExpr attribute="Keyword" context="MatchHashKey" insensitive="true" String="(?:match_d?)?hash"/>
         <RegExpr attribute="Keyword" context="MatchCustomShaderKey" insensitive="true" String="\b[vhdgpc]s\b"/>
         <keyword attribute="Keyword" context="MatchBlendStateKey" String="blend-state-keys"/>
         <keyword attribute="Keyword" context="MatchKeyBinding" String="keybinding-keys"/>
@@ -890,7 +890,7 @@
         <RegExpr attribute="Normal Text" context="OperationalAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? (?: \$ [^=\r\n]+ | \b[xyzw]\d{0,3}\b ) \s* = \s* [^\r\n]+"/>
         <RegExpr attribute="Normal Text" context="CommandListProxyAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? commandlist[^=\r\n]+\b \s* = \s* [^\r\n]+"/>
         <RegExpr attribute="Normal Text" context="PropertyMethodAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post) \s+)? [a-z][^\r\n]+? -> \w+\( [^()\r\n]*? \) \s* =(?!=) \s* [^\r\n]+"/>
-        <RegExpr attribute="Normal Text" context="ResourceAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? \b(?: [vgdhpcsturfibo\-\d_]+\b | this\b | (?:ini|stereo)params\b | cursor_(?:mask|color)\b | (?:Resource|Pool)[^=\r\n]+ ) \s* =(?!=) \s* [^\r\n]+"/>
+        <RegExpr attribute="Normal Text" context="ResourceAssignmentStatement" insensitive="true" lookAhead="true" String="(?x) (?:(?:pre|post)\s+)? \b(?: [vgdhpcsturfibo\-\d_]+\b | [vgdhpc]s-(?:[tu]|cb)\[[^=\r\n]+\] | this\b | (?:ini|stereo)params\b | cursor_(?:mask|color)\b | (?:Resource|Pool)[^=\r\n]+ ) \s* =(?!=) \s* [^\r\n]+"/>
         <!-- Detect an Instruction Statement -->
         <RegExpr attribute="Normal Text" context="InstructionStatement" insensitive="true" lookAhead="true" String="(?x) (?: (?: (?:(?:pre|post)\s+)? \b\w+\b \s* = \s* [^\r\n]+ ) | drawauto )"/>
         <!-- Detect a Conditional Statement -->
@@ -946,6 +946,8 @@
         <IncludeRules context="Resources"/>
         <!-- Resource Pool Base -->
         <RegExpr attribute="Variable" context="MaybeNamespacedPoolSection" insensitive="true" String="Pool(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
+        <!-- Resource Filter -->
+        <RegExpr attribute="Variable" context="MaybeNamespacedFilterSection" insensitive="true" String="Filter(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
         <!-- Assignment Operator -->
         <DetectChar attribute="Assignment" context="ResourceUsageExpression" char="="/>
       </context>
@@ -1000,6 +1002,8 @@
         <IncludeRules context="Resources"/>
         <!-- Resource Pool Base -->
         <RegExpr attribute="Variable" context="MaybeNamespacedPoolSection" insensitive="true" String="Pool(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
+        <!-- Resource Filter -->
+        <RegExpr attribute="Variable" context="MaybeNamespacedFilterSection" insensitive="true" String="Filter(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
         <DetectSpaces/>
       </context>
 
@@ -1047,6 +1051,8 @@
         <IncludeRules context="Resources"/>
           <!-- Resource Pool Base -->
         <RegExpr attribute="Variable" context="MaybeNamespacedPoolSection" insensitive="true" String="Pool(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
+          <!-- Resource Filter -->
+        <RegExpr attribute="Variable" context="MaybeNamespacedFilterSection" insensitive="true" String="Filter(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
           <!-- Shader Identifiers, must match after Resources -->
         <keyword attribute="LanguageVariable" String="shader-identifiers"/>
           <!-- Numbered Scissor Rectangle -->
@@ -1210,10 +1216,26 @@
       <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#stay" name="IndexingExpression">
         <DetectChar attribute="Symbol" context="#stay" char="["/>
         <DetectChar attribute="Symbol" context="#stay" char=":"/>
+        <RegExpr attribute="Variable" context="MaybeNamespacedFilterSection" insensitive="true" String="Filter(?=(?:\\&namespace;\\)?(?:&cstmresname;\b))"/>
         <IncludeRules context="StaticOperationalExpression"/>
         <DetectChar attribute="Symbol" context="#pop" char="]"/>
       </context>
       <!-- #endregion Resource Operands -->
+
+      <!-- #region Resource Filter -->
+      <context attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!ResourceSectionIdentifier" name="MaybeNamespacedFilterSection">
+        <DetectChar attribute="Symbol" context="FilterSectionNamespaceResolution" char="\"/>
+      </context>
+
+      <context attribute="Normal Text" lineEndContext="#pop" name="FilterSectionNamespaceResolution">
+        <RegExpr attribute="Namespace" context="#pop!NamespacedFilterSectionIdentifier" insensitive="true" String="&namespace;(?=\\)"/>
+      </context>
+
+      <context attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!ResourceSectionIdentifier" name="NamespacedFilterSectionIdentifier">
+        <DetectChar attribute="Symbol" context="#stay" char="\"/>
+        <IncludeRules context="ResourceSectionIdentifier"/>
+      </context>
+      <!-- #endregion Resource Filter -->
 
       <!-- #region Resource Pool Base -->
       <context attribute="Normal Text" lineEndContext="#pop" fallthroughContext="#pop!ResourceSectionIdentifier" name="MaybeNamespacedPoolSection">

@@ -36,7 +36,6 @@
         <!-- Common = Modifiers + Comment -->
         <IncludeRules context="Common Group"/>
         <IncludeRules context="Extended Group"/>
-        <IncludeRules context="Extended Patterns"/>
         <IncludeRules context="Common Base"/>
       </context>
 

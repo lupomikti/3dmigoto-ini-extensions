@@ -2,7 +2,7 @@
 #:tombi schema.strict = false
 
 "$schema" = "https://www.schemastore.org/tmlanguage.json"
-version = "3.3.0"
+version = "3.3.1"
 scopeName = "source.migoto"
 name = "migoto"
 fileTypes = ["ini", "3dm", "migoto"]
@@ -370,9 +370,9 @@ patterns = [{include = "#operational-expression"}]
 name = "meta.statement.declaration.global.migoto"
 match = '''(?xi)
 ^[ \t]*
-(?:(persist|locked)\s+)?
+(?:(persist|locked)\s+)*
 (global)\s+
-(?:(persist|locked)\s+)?
+(?:(persist|locked)\s+)*
 (\$\w+)\b
 \s*
 (?:
@@ -686,6 +686,11 @@ patterns = [{include = "#operational-expression"}]
 # Resource operands
 
 [[repository.resource.patterns]]
+match = '(?xi) \b ( [pc]s-u | [vhdgpc]s-(?:t|cb) ) ( \[ [^\[\]\r\n]+ \] )'
+captures.1.name = "variable.language.indexed-slot.migoto"
+captures.2.patterns = [{include = "#indexing-expression"}]
+
+[[repository.resource.patterns]]
 # Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers
 name = "variable.language.buffer.migoto"
 match = '(?i)\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b'
@@ -779,6 +784,19 @@ match = '(?i)\b(sli|hunting|frame_(?:time|number|analysis)|stereo_(?:active|avai
 name = "variable.language.shader-identifier.migoto"
 match = '(?i)\b([vhdgpc]s)\b'
 
+[repository.indexing-expression]
+name = "meta.expression.indexing"
+match = '(?i)(\[)([^\[\]\r\n]+)(\])'
+captures.1.name = "punctuation.bracket.begin.migoto"
+captures.2.patterns = [
+  {
+    match = ':',
+    name = "punctuation.separator.range.migoto",
+  },
+  {include = "#static-operational-expression"},
+]
+captures.3.name = "punctuation.bracket.end.migoto"
+
 [repository.property-access-expression]
 name = "meta.expression.property-access"
 match = '''(?xi)
@@ -802,6 +820,10 @@ beginCaptures.2.name = "punctuation.parenthesis.begin.migoto"
 end = '\)'
 endCaptures.0.name = "punctuation.parenthesis.end.migoto"
 patterns = [
+  {
+    match = ',',
+    name = "punctuation.separator.comma.migoto",
+  },
   {include = "#hlsl-semantic"},
   {include = "#static-operational-expression"},
 ]
@@ -812,7 +834,13 @@ beginCaptures.1.name = "support.function.builtin.migoto"
 beginCaptures.2.name = "punctuation.parenthesis.begin.migoto"
 end = '\)'
 endCaptures.0.name = "punctuation.parenthesis.end.migoto"
-patterns = [{include = "#operational-expression"}]
+patterns = [
+  {
+    match = ',',
+    name = "punctuation.separator.comma.migoto",
+  },
+  {include = "#operational-expression"},
+]
 
 [repository.named-variable]
 name = "meta.variable.named"
@@ -820,7 +848,7 @@ match = '''(?xi)
 (\$)
 (?! Pool
   (?:\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?
-  (?: [^-/&!>|<( )$=,\[\]\r\n]+ )
+  (?: (?:[^-/&!>|<( )=,\[\]\r\n]|-(?!>))+ )
   (?: \[ [^\r\n\[\]]+ \] )
 )
 (?:
@@ -840,7 +868,7 @@ match = '''(?xi)
 (\$)
 ( Pool
   (?:\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?
-  (?: [^-/&!>|<( )$=,\[\]\r\n]+ )
+  (?: (?:[^-/&!>|<( )=,\[\]\r\n]|-(?!>))+ )
   (?: \[ [^\r\n\[\]]+ \] )
 )(?!\\)'''
 captures.1.name = "punctuation.definition.variable.migoto"
@@ -862,7 +890,7 @@ captures.3.patterns = [{include = "#section-identifier"}]
 
 [repository.custom-resource]
 name = "meta.variable.custom-resource"
-match = '''(?i)\b(Resource)(?!_filter\b)(\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?([^-/&!>|<( )$=,\[\]\r\n]+)(?!\\)'''
+match = '''(?i)\b(Resource)(?!_filter\b)(\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?((?:[^-/&!>|<( )=,\[\]\r\n]|-(?!>))+)(?!\\)'''
 captures.1.name = "entity.name.tag.migoto"
 captures.2.patterns = [{include = "#namespace"}]
 captures.3.patterns = [{include = "#resource-identifier"}]
@@ -872,7 +900,7 @@ name = "meta.variable.resource-pool"
 match = '''(?xi)\b
 (Pool)
 (\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)?
-([^-/&!>|<( )$=,\[\]\r\n]+)
+((?:[^-/&!>|<( )$=,\[\]\r\n]|-(?!>))+)
 (?!\\)'''
 captures.1.name = "entity.name.tag.migoto"
 captures.2.patterns = [{include = "#namespace"}]
@@ -881,19 +909,11 @@ captures.3.patterns = [{include = "#resource-identifier"}]
 [repository.indexed-pool]
 name = "meta.variable.indexed-pool"
 match = '''(?xi)\b
-( Pool (?:\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)? (?: [^-/&!>|<( )$=,\[\]\r\n]+ ) )
+( Pool (?:\\[^\\=$\r\n]+(?:\\[\w.]+)*\\)? (?: (?:[^-/&!>|<( )=,\[\]\r\n]|-(?!>))+ ) )
 ( \[ [^\[\]\r\n]+ \] )
 (?!\\)'''
 captures.1.patterns = [{include = "#resource-pool"}]
-captures.2.patterns = [
-  {
-    name = "meta.expression.indexing",
-    match = '(?i)(\[)([^\[\]\r\n]+)(\])',
-    captures.1.name = "punctuation.bracket.begin.migoto",
-    captures.2.patterns = [{include = "#static-operational-expression"}],
-    captures.3.name = "punctuation.bracket.end.migoto",
-  }
-]
+captures.2.patterns = [{include = "#indexing-expression"}]
 
 [repository.namespace]
 name = "meta.name.namespace-resolution"
@@ -914,7 +934,7 @@ match = '[^=$,\r\n]+'
 
 [repository.resource-identifier]
 name = "entity.name.class.migoto"
-match = '[^-/&!>|<( )$=,\[\]\r\n]+'
+match = '(?:[^-/&!>|<( )=,\[\]\r\n]|-(?!>))+'
 
 [repository.ini-parameter]
 name = "variable.parameter.migoto"
@@ -947,8 +967,8 @@ match = '''(?xi)\b
 [repository.constant]
 patterns = [
   {name = "constant.language.numeric.migoto", match = '(?i)\b(?:inf|NaN)\b'},
-  {name = "constant.numeric.migoto", match = '(?i)\b\d+(\.\d+(e[-+]\d+)?)?\b'},
-  {name = "constant.numeric.migoto", match = '\b\.\d+\b'},
+  {name = "constant.numeric.migoto", match = '(?i)\b\d+(?:\.\d*)?(?:e[-+]?\d+)?(?!\w)'},
+  {name = "constant.numeric.migoto", match = '(?i)\.\d+(?:e[-+]?\d+)?\b'},
   {name = "constant.numeric.migoto", match = '(?i)\b0x[a-f0-9]+\b'},
   {name = "constant.numeric.migoto", match = '(?i)\b0b[01]+\b'},
 ]

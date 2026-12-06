@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE language [
   <!ENTITY cstmsctname "[^=$\\,\r\n]+">
-  <!ENTITY cstmresname  "[^-\\/&amp;!&gt;|&lt;( )$=,\[\]\r\n]+">
+  <!ENTITY cstmresname  "(?:[^-\\/&amp;!&gt;|&lt;( )=,\[\]\r\n]|-(?!&gt;))+">
   <!ENTITY namespace "[^\\=$\r\n]+(?:\\[\w.]+)*">
   <!ENTITY setstmt "(?x) (?! \b(?: hash | [vhdgpc]s | [xyzw]\d{0,3} | (?:blend|alpha)(?:\[\d+\])? | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | key|back|(?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input | run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)? | (?:vb\d|ib|(?:[rf]_)?bb|s?o\d|od)\b|this\b|(?:ini|stereo)params\b|cursor_(?:mask|color)\b|(?:Resource|Pool)[^=\r\n]+)\b ) [\w\[\]]+ \s*=\s* [^\r\n]+">
   <!ENTITY spsetstmt "(?x) (?: \b(?: hash | [vhdgpc]s | (?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive | (?:done_|toggle_)hunting|next_marking_mode|mark_snapshot|(?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader|(?:previous|next|mark)_(?:index|vertex)buffer|(?:previous|next)_(?:index|vertex)buffer_slot|(?:previous|next|mark)_rendertarget|take_screenshot|reload_fixes|(?:reload|wipe_user)_config|show_original|monitor_performance|freeze_performance_monitor|tune[123]_(?:up|down)|analyse_frame|toggle_full_screen|force_full_screen_on_key|toggle_input )\b ) \s*=\s* [^\r\n]+">
@@ -786,7 +786,7 @@
         <RegExpr attribute="Normal Text" context="SpecialSettingStatement" insensitive="true" lookAhead="true" String="&spsetstmt;"/>
         <RegExpr attribute="Normal Text" context="NormalSettingStatement" insensitive="true" lookAhead="true" String="&setstmt;"/>
         <!-- Global Declarations -->
-        <RegExpr attribute="Normal Text" context="GlobalDeclaration" insensitive="true" lookAhead="true" String="(?:\b(?:persist|locked)\s+)?global\s+(?:\b(?:persist|locked)\s+)?\$\w+\b\s*(?:=\s*[^\r\n]+)?"/>
+        <RegExpr attribute="Normal Text" context="GlobalDeclaration" insensitive="true" lookAhead="true" String="(?:\b(?:persist|locked)\s+)*global\s+(?:\b(?:persist|locked)\s+)*\$\w+\b\s*(?:=\s*[^\r\n]+)?"/>
         <!-- Primary Statements: Local Declarations, Assignment Statements, Instruction Statements, Conditional Statements -->
         <IncludeRules context="PrimaryStatements"/>
         <!-- Comments -->
@@ -1162,6 +1162,8 @@
 
       <!-- #region Resource Operands -->
       <context attribute="Normal Text" lineEndContext="#pop" name="Resources">
+        <!-- TextureSlot, UAVSlot, ConstantBufferSlot followed by an index expression -->
+        <RegExpr attribute="LanguageVariable" context="IndexingExpression" insensitive="true" String="\b([pc]s-u|[vhdgpc]s-(?:t|cb))(?=\[)"/>
         <!-- Includes ConstantBufferSlot, VertexBufferSlot, IndexBuffer, and BackBuffers -->
         <RegExpr attribute="LanguageVariable" insensitive="true" String="\b(?:[vhdgpc]s-cb\d{1,2}|vb\d|ib|(?:[rf]_)?bb)\b"/>
         <!-- TextureSlot, UAVSlot, Render targets -->
@@ -1204,11 +1206,12 @@
       </context>
 
       <context attribute="Class" lineEndContext="#pop" fallthroughContext="#pop" name="IndexedPoolIdentifier">
-        <RegExpr attribute="Class" context="(array index ctx)" insensitive="true" String="&cstmresname;(?=\[)"/>
+        <RegExpr attribute="Class" context="IndexingExpression" insensitive="true" String="&cstmresname;(?=\[)"/>
       </context>
 
-      <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#stay" name="(array index ctx)">
+      <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#stay" name="IndexingExpression">
         <DetectChar attribute="Symbol" context="#stay" char="["/>
+        <DetectChar attribute="Symbol" context="#stay" char=":"/>
         <IncludeRules context="StaticOperationalExpression"/>
         <DetectChar attribute="Symbol" context="#pop" char="]"/>
       </context>
@@ -1261,8 +1264,8 @@
       <context attribute="Normal Text" lineEndContext="#pop" name="Numbers">
         <keyword attribute="LanguageConstant" String="language-constants"/>
         <!-- NOTE: cannot use <Float/> because it doesn't include the [+-]? or have \b at the end -->
-        <RegExpr attribute="Float" context="#stay" String="[+-]?\d+(\.\d+(e[-+]\d+)?)?\b"/>
-        <RegExpr attribute="Float" context="#stay" String="[+-]?\.\d+\b"/>
+        <RegExpr attribute="Float" context="#stay" insensitive="true" String="[+-]?\d+(?:\.\d*)?(?:e[-+]?\d+)?(?!\w)"/>
+        <RegExpr attribute="Float" context="#stay" insensitive="true" String="[+-]?\.\d+(?:e[-+]?\d+)?\b"/>
         <RegExpr attribute="BaseN" context="#stay" String="\b0x[a-f0-9]+\b"/>
         <RegExpr attribute="BaseN" context="#stay" String="\b0b[01]+\b"/>
       </context>

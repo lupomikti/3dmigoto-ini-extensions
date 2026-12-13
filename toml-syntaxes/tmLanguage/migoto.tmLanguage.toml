@@ -2,7 +2,7 @@
 #:tombi schema.strict = false
 
 "$schema" = "https://www.schemastore.org/tmlanguage.json"
-version = "3.4.0"
+version = "3.4.1"
 scopeName = "source.migoto"
 name = "migoto"
 fileTypes = ["ini", "3dm", "migoto"]
@@ -182,7 +182,7 @@ begin = '''(?xi)(?:
   (
     Hunting|Input|Logging|System|Device|Stereo|
     Rendering|Profile|ConvergenceMap|Loader|
-    (?:Resource|Filter|Key|Preset).+|Include.*
+    (?:Resource|Filter).+|Include.*
   ) # capture group 2, section header
   [ \t]*
   (\]) # capture group 3, closing bracket
@@ -203,7 +203,7 @@ begin = '''(?xi)(?:
   (?:
     ( Clear(?:RenderTarget|DepthStencil)View |
       ClearUnorderedAccessView(?:Uint|Float) |
-      (?: TextureOverride | ShaderOverride ).+ ) |
+      (?: TextureOverride | ShaderOverride | Key | Preset ).+ ) |
     ( Present | (?:BuiltIn)?(?:CustomShader|CommandList).+ ) |
     ( Constants )
   )    # capture group 2, 3, & 4 section header
@@ -532,6 +532,10 @@ captures.1.name = "keyword.other.instruction.migoto"
 captures.2.name = "keyword.operator.execution.migoto"
 captures.3.patterns = [
   {include = "#operational-expression"},  # for direct draw instructions
+  {
+    name = "support.function.builtin.migoto",
+    match = '(?i)\b(?:Snapshot|Restore)InitialTextures\b',
+  },
   {include = "#callable-commandlist"},
   {include = "#callable-customshader"},
   {include = "#fixed-value"},  # for frame analysis opts and other enum values

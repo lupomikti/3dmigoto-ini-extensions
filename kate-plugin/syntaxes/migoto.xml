@@ -3,6 +3,9 @@
   <!ENTITY cstmsctname "[^=$\\,\r\n]+">
   <!ENTITY cstmresname  "(?:[^-\\/&amp;!&gt;|&lt;( )=,\[\]\r\n]|-(?!&gt;))+">
   <!ENTITY namespace "[^\\=$\r\n]+(?:\\[\w.]+)*">
+  <!ENTITY clsctnames "[ \t]*(?:(?:(?:Shader|Texture)Override|Key|Preset).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))">
+  <!ENTITY clsctnames2 "[ \t]*(?:Present|(?:BuiltIn)?(?:CustomShader|CommandList).+(?=\s*\]))">
+  <!ENTITY kvpsctnames "[ \t]*(?:(?:Resource|Filter).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)">
   <!ENTITY path_keys "(?:override|cache|storage)_directory|include(?:_recursive)?|exclude_recursive">
   <!ENTITY keybinding_keys "key | back | (?:done_|toggle_)hunting | next_marking_mode | mark_snapshot | (?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader | (?:previous|next|mark)_(?:index|vertex)buffer | (?:previous|next)_(?:index|vertex)buffer_slot | (?:previous|next|mark)_rendertarget | take_screenshot | reload_fixes | (?:reload|wipe_user)_config | show_original | monitor_performance | freeze_performance_monitor | tune[123]_(?:up|down) | analyse_frame | toggle_full_screen | force_full_screen_on_key | toggle_input">
   <!ENTITY instructions "run|checktextureoverride|(?:exclude_)?preset|handling|clear|special|dump|store|draw(?:indexed|instanced|indexedinstanced|instancedindirect|indexedinstancedindirect)?|dispatch(?:indirect)?">
@@ -11,7 +14,7 @@
   <!ENTITY setstmt "(?x) (?! \b(?: (?:match_d?)?hash | [vhdgpc]s | [xyzw]\d{0,3} | (?:blend|alpha)(?:\[\d+\])? | &path_keys; | &keybinding_keys; | &instructions; | &rescpytrgts_ns; )\b ) [\w\[\]]+ \s*=\s* [^\r\n]+">
   <!ENTITY spsetstmt "(?x) (?: \b(?: (?:match_d?)?hash | [vhdgpc]s | (?:blend|alpha)(?:\[\d+\])? | &path_keys; | &keybinding_keys; )\b ) \s*=\s* [^\r\n]+">
 ]>
-<language name="Migoto" alternativenames="3DM-INI" version="14" kateversion="5.94" section="Scripts" extensions="*.ini;*.3dm;*.migoto" casesensitive="0" license="GPL-3.0" priority="2">
+<language name="Migoto" alternativenames="3DM-INI" version="15" kateversion="5.94" section="Scripts" extensions="*.ini;*.3dm;*.migoto" casesensitive="0" license="GPL-3.0" priority="2">
   <highlighting>
     <!-- #region @keywords -->
     <!-- #region Language Constants -->
@@ -668,9 +671,9 @@
         <DetectChar attribute="Header" context="#pop" char="]" beginRegion="Section"/>
         <IncludeRules context="FindSpecialBodyHeaders"/>
         <RegExpr attribute="Constructor" context="SectionHeaderEnd" insensitive="true" String="[ \t]*Constants"/>
-        <RegExpr attribute="Header" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:(?:Resource|Filter|Key|Preset).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)"/>
-        <RegExpr attribute="Class" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:(?:(?:Shader|Texture)Override).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))"/>
-        <RegExpr attribute="Function" context="SectionHeaderEnd" insensitive="true" String="[ \t]*(?:Present|(?:BuiltIn)?(?:CustomShader|CommandList).+(?=\s*\]))"/>
+        <RegExpr attribute="Header" context="SectionHeaderEnd" insensitive="true" String="&kvpsctnames;"/>
+        <RegExpr attribute="Class" context="SectionHeaderEnd" insensitive="true" String="&clsctnames;"/>
+        <RegExpr attribute="Function" context="SectionHeaderEnd" insensitive="true" String="&clsctnames2;"/>
       </context>
 
       <!-- Normal Header Ends -->
@@ -728,16 +731,13 @@
       <!-- #endregion Pool Body -->
       <!-- #region Regex Bodies -->
       <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop" name="(escape embedded language)">
-        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Constants\s*\]"/>
-        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Present\s*\]"/>
-        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Key.+(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*Preset.+(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!RegexPatternHeader" insensitive="true" lookAhead="true" String="\[\s*ShaderRegex.+\.Pattern(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!RegexReplaceHeader" insensitive="true" lookAhead="true" String="\[\s*ShaderRegex.+\.Pattern\.Replace(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!RegexDeclarationsHeader" insensitive="true" lookAhead="true" String="\[\s*ShaderRegex.+\.InsertDeclarations(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!RegexCommandListHeader" insensitive="true" String="\[\s*ShaderRegex.+(?!\.(?:Pattern(\.Replace)?|InsertDeclarations))(?=\s*\])"/>
-        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*(?:Resource.+(?=\s*\])|Include.*(?=\s*\])|Hunting|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)"/>
-        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[\s*(?:(?:(?:Shader|Texture)Override|(?:BuiltIn)?(?:CustomShader|CommandList)).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[[ \t]*Constants\s*\]"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[[ \t]*Pool.+(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!RegexPatternHeader" insensitive="true" lookAhead="true" String="\[[ \t]*ShaderRegex.+\.Pattern(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!RegexReplaceHeader" insensitive="true" lookAhead="true" String="\[[ \t]*ShaderRegex.+\.Pattern\.Replace(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!RegexDeclarationsHeader" insensitive="true" lookAhead="true" String="\[[ \t]*ShaderRegex.+\.InsertDeclarations(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!RegexCommandListHeader" insensitive="true" String="\[[ \t]*ShaderRegex.+(?!\.(?:Pattern(\.Replace)?|InsertDeclarations))(?=\s*\])"/>
+        <RegExpr attribute="Header" context="#pop!INI" insensitive="true" lookAhead="true" String="\[(?:&clsctnames;|&clsctnames2;|&kvpsctnames;)"/>
       </context>
 
       <context attribute="Normal Text" lineEndContext="#stay" fallthroughContext="#pop" name="RegexPatternBody">
@@ -978,6 +978,8 @@
         <DetectChar attribute="Assignment" context="#stay" char="="/>
         <DetectChar attribute="Symbol" context="#stay" char=","/>
         <IncludeRules context="OperationalExpression"/>
+        <WordDetect attribute="BuiltinFunction" insensitive="true" String="RestoreInitialTextures"/>
+        <WordDetect attribute="BuiltinFunction" insensitive="true" String="SnapshotInitialTextures"/>
           <!-- Explicit CommandList, CustomShader -->
         <RegExpr attribute="Function" context="MaybeNamespacedUseableSection" insensitive="true" String="(?:(?:BuiltIn)?CommandList|CustomShader)(?=(\\&namespace;\\)?&cstmsctname;\b)"/>
           <!-- Marking Actions, Frame Analysis Options -->

@@ -8,9 +8,9 @@ file_extensions:
 scope: source.migoto
 version: 2
 variables:
-  cl_section_names: \s*(?:(?:(?:Shader|Texture)Override).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))
+  cl_section_names: \s*(?:(?:(?:Shader|Texture)Override|Key|Preset).+(?=\s*\])|Clear(?:RenderTarget|DepthStencil)View|ClearUnorderedAccessView(?:Uint|Float))
   cl2_section_names: \s*(?:Present|(?:BuiltIn)?(?:CustomShader|CommandList).+(?=\s*\]))
-  kvp_section_names: \s*(?:(?:Resource|Filter|Key|Preset).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)
+  kvp_section_names: \s*(?:(?:Resource|Filter).+(?=\s*\])|Include.*(?=\s*\])|Hunting|Input|Logging|System|Device|Stereo|Rendering|Profile|ConvergenceMap|Loader)
   special_section_names: \s*(?:Constants|(?:Pool|ShaderRegex).+(?=\s*\]))
   ws: "[ \\t]"
   namespace_path: '[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]+(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*'
@@ -635,6 +635,8 @@ contexts:
               scope: keyword.operator.execution.migoto
               push:
                 - include: operational-expr
+                - match: (?i)\b(?:Snapshot|Restore)InitialTextures\b
+                  scope: support.function.builtin.migoto
                 - include: callable-commandlist
                 - include: callable-customshader
                 - include: fixed-value-opt
